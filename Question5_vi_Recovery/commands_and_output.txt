@@ -1,0 +1,56 @@
+Note: vi/vim needs a real interactive terminal to edit files and to show
+recovery prompts, so a plain crash cannot be scripted with simple shell
+redirection. To still test this for real (not just describe it), I used
+the "expect" tool, which can open a real terminal session, send
+keystrokes as if I typed them, and then forcefully kill the process to
+simulate a crash. Below are the actual commands and the genuine output
+I got.
+
+$ echo "server_port=8080
+max_connections=100" > config.conf
+
+$ cat config.conf
+server_port=8080
+max_connections=100
+(this is the original saved file, before any editing)
+
+--- Simulating the crash ---
+$ vim config.conf
+(inside vim, I moved to the end and typed a new unsaved line:)
+new_setting=true
+(then, instead of saving with :wq, the process was killed abruptly with
+ "kill -9" on the vim process, to simulate the system crashing while
+ editing was still in progress)
+
+$ ls -la
+.config.conf.swp   <-- this file appeared after the crash
+answer.txt
+config.conf
+crash_sim.exp
+
+$ cat config.conf
+server_port=8080
+max_connections=100
+(the saved file on disk is unchanged, exactly as it was before I started
+ editing, because :w was never run before the crash)
+
+$ file .config.conf.swp
+.config.conf.swp: Vim swap file, version 9.1, pid 51788, user
+yash, host ..., file config.conf, modified
+(this confirms a real swap file was created by vim while I was editing,
+ and it is marked as "modified", meaning it holds unsaved changes)
+
+--- Attempting recovery ---
+$ vim -r config.conf
+Using swap file ".config.conf.swp"
+Original file "~/Documents/code/bits-assignment/Question5_vi_Recovery/config.conf"
+E309: Unable to read block 1 from .config.conf.swp
+Press ENTER or type command to continue
+
+$ :wq recovered_config.conf
+
+$ cat recovered_config.conf
+server_port=8080
+max_connections=100
+(recovery only got back the original 2 lines, the new_setting=true line
+ was NOT recovered)

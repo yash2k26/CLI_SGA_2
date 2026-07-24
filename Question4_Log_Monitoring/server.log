@@ -1,0 +1,5 @@
+INFO Server started successfully
+ERROR Disk write failed on /dev/sda1
+INFO Request handled in 120ms
+ERROR Database connection timeout
+INFO User logged in

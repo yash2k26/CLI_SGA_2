@@ -1,0 +1,3 @@
+Name: Karan Mehta
+Roll No: 23
+Answer: Semaphores are used for process synchronization.

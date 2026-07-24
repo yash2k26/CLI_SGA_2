@@ -1,0 +1,44 @@
+Question 1 - Explanation
+=========================
+
+Command: chmod +x submission_manager.sh
+I gave execute permission to my script so that it can be run directly using
+./submission_manager.sh instead of calling bash separately.
+
+Command: ./submission_manager.sh
+I ran the script on the submissions folder. The script goes through every
+file one by one, calculates its md5sum, and checks if that hash was already
+seen before. This is how it figures out duplicates, because two files with
+the exact same content will always give the exact same hash value.
+
+Command: cat report.txt
+The report shows that out of 5 files, 2 were duplicates (aman_21_copy.txt
+and riya_22_resubmit.txt) and 3 unique files were backed up. This matches
+what I expected because I had deliberately copied two files to test the
+duplicate detection logic.
+
+Command: ls backup/
+This confirms that only the 3 unique files were copied into the backup
+folder, and the duplicate copies were correctly left out.
+
+Command: cat errors.txt
+The errors file is empty here because all files were valid regular files
+and the copy operation did not fail. If a file was unreadable or the
+backup folder ran out of space, the error would have been redirected here
+using 2>> instead of showing up on the screen.
+
+Justification of commands/operators used:
+- md5sum is used to generate a unique fingerprint for each file's content,
+  which is a simple way to detect duplicates even if file names are
+  different.
+- The > operator is used to empty/create the report, error and seen_hashes
+  files at the start so old data does not mix with the new run.
+- >> (append redirection) is used while the loop is running so that every
+  new line gets added to the report/error file without deleting the
+  previous lines.
+- 2>> is used specifically to capture only the error stream of the cp
+  command into errors.txt, keeping normal output separate from errors,
+  as required by the question.
+- grep -q is used to silently check whether a hash already exists in the
+  seen_hashes.txt file, and its exit status ($?) tells us if it was a
+  duplicate or not.

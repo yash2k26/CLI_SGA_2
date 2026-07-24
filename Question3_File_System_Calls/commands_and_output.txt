@@ -1,0 +1,18 @@
+$ gcc employee_records.c -o employee_records
+(compiled with no errors)
+
+$ ./employee_records
+3 employee records written to employees.dat
+Record with id 2 updated with new salary (35000.0)
+Retrieved record -> ID: 3, Name: Karan, Salary: 28000.00
+
+$ ls -l employees.dat
+-rw-r--r--@ 1 yash  staff  84 Jul 24 20:01 employees.dat
+
+$ xxd employees.dat | head
+00000000: 0100 0000 416d 616e 0000 0000 0000 0000  ....Aman........
+00000010: 0000 0000 0000 0000 0050 c346 0200 0000  .........P.F....
+00000020: 5269 7961 0000 0000 0000 0000 0000 0000  Riya............
+00000030: 0000 0000 00b8 0847 0300 0000 4b61 7261  .......G....Kara
+00000040: 6e00 0000 0000 0000 0000 0000 0000 0000  n...............
+00000050: 00c0 da46                                ...F

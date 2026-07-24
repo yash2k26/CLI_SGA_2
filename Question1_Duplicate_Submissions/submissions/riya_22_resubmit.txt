@@ -1,0 +1,3 @@
+Name: Riya Verma
+Roll No: 22
+Answer: Deadlock occurs due to circular wait.

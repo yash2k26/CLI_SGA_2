@@ -1,0 +1,30 @@
+$ chmod +x log_monitor.sh
+
+$ touch server.log
+$ > error_report.log
+
+$ tail -f server.log | grep --line-buffered "ERROR" | tee -a error_report.log > /dev/null &
+[1] 51612
+(pipeline started running in the background, watching server.log live)
+
+$ echo "02:30:40 INFO Server started successfully" >> server.log
+$ echo "02:30:41 ERROR Disk write failed on /dev/sda1" >> server.log
+$ echo "02:30:42 INFO Request handled in 120ms" >> server.log
+$ echo "02:30:43 ERROR Database connection timeout" >> server.log
+$ echo "02:30:44 INFO User logged in" >> server.log
+(each line was appended one at a time, with a short delay in between,
+ to simulate a live/growing log file on a running server)
+
+$ kill %1
+(stopped the background monitoring pipeline once the demo was done)
+
+$ cat server.log
+02:30:40 INFO Server started successfully
+02:30:41 ERROR Disk write failed on /dev/sda1
+02:30:42 INFO Request handled in 120ms
+02:30:43 ERROR Database connection timeout
+02:30:44 INFO User logged in
+
+$ cat error_report.log
+02:30:41 ERROR Disk write failed on /dev/sda1
+02:30:43 ERROR Database connection timeout

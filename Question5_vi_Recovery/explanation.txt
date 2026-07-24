@@ -1,0 +1,38 @@
+Question 5 - Explanation
+=========================
+
+Command: vim config.conf, then typing a new line and killing the process
+This step simulates the exact scenario in the question: editing a file
+in vi and the system crashing before it is saved. I typed one new
+unsaved line and then forcefully killed the vim process, similar to how
+a power cut or system crash would stop it without warning.
+
+Command: ls -la (after the crash)
+A hidden file called .config.conf.swp appeared in the folder. This is
+vim's swap file, and its presence is the whole reason recovery is
+possible at all, since it is the only copy of my changes that exists
+outside of vim's memory.
+
+Command: cat config.conf (after the crash)
+The actual saved file was completely unchanged, still showing only the
+original 2 lines. This makes sense because I never ran :w, so nothing
+was written to the real file, only to the swap file.
+
+Command: file .config.conf.swp
+This confirmed it is genuinely a vim swap file and that it is marked
+"modified", meaning vim recorded that there were unsaved changes in it.
+
+Command: vim -r config.conf
+This is the actual recovery command. It told me it was using the swap
+file, but then gave an error (E309) saying it could not read one of the
+blocks. When I saved the recovered content to check it, only the
+original 2 lines came back, the new line I typed was lost.
+
+What I learned from this: the swap file mechanism is powerful and
+automatic, but it is not perfect. vim does not save every keystroke to
+the swap file the instant you type it, so there is a small window where
+a crash can still cause you to lose your most recent edits. This
+directly supports the evaluation in answer.txt, where I still recommend
+the swap file as the best available recovery method for this situation,
+but also point out that saving the file often (:w) is a good extra habit
+since no recovery mechanism is completely guaranteed.

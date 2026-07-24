@@ -1,0 +1,92 @@
+Question 5 - vi Recovery Mechanisms
+=====================================
+
+Scenario: A developer is editing a critical configuration file in vi and
+the system crashes before the file is saved. This answer evaluates the
+recovery options available in vi/vim and proposes the best strategy.
+
+1. Swap files (.filename.swp)
+When you open a file in vi, it automatically creates a hidden swap file
+in the same directory (for example, editing config.txt creates
+.config.txt.swp). This file keeps a copy of the changes you have made
+that are not saved yet. If the system crashes, this swap file survives
+because it is written to disk while you are editing, not just at the
+end. After restarting, running "vim -r config.txt" or just "vim
+config.txt" again will detect the swap file and vim will ask if you want
+to recover the unsaved changes. This is the most useful mechanism for
+exactly this kind of crash scenario, because it is created automatically
+without the user having to do anything extra.
+
+2. Undo history
+vi/vim keeps an undo tree in memory while you are editing, and if the
+'undofile' option is turned on, it also saves this history to a file on
+disk (with a .un~ extension) even after you close vim. However, this
+only helps recover previous states of things you already saved at some
+point, it does not help if the crash happens before any save at all,
+because there was no undo file written yet for the unsaved session.
+
+3. Registers
+Registers store small pieces of text that were deleted, yanked (copied),
+or typed, and can be pasted back using commands like "p" or accessed
+with :registers. These live only in memory during the vi session, so
+they are lost completely if the system crashes, unless viminfo
+periodically saved some of them earlier. Registers are not really a
+crash-recovery feature, they are more for moving text around while
+editing.
+
+4. Backup files (~ files)
+If the 'backup' option is enabled, vi creates a copy of the file as it
+was before you started editing (usually named filename~) at the moment
+you save. This protects you from a bad save overwriting a previously
+good version, but it does not help with data that was never saved,
+which is exactly the situation in this question.
+
+5. Auto-recovery / crash recovery process
+This refers to the overall process of vim detecting a leftover swap file
+the next time the file is opened and offering to recover from it. This
+is really built on top of the swap file mechanism described in point 1,
+it is not a separate independent feature.
+
+Comparison:
+- Swap file: works even for completely unsaved changes, created
+  automatically, directly solves this crash scenario.
+- Undo history: only helps for changes that were saved at least once
+  before, does not cover this specific case well.
+- Registers: temporary, memory-only, lost on crash.
+- Backup file (~): only protects the previous saved version, not the
+  unsaved edits.
+
+Proposed strategy:
+Since the crash happened before the file was saved, the swap file is the
+only mechanism that actually has a copy of the lost changes, because it
+is the only one written to disk while editing was still happening. So
+the recommended recovery steps are:
+1. Reopen the file normally with "vim config.txt". Vim will detect the
+   existing swap file and show a recovery message.
+2. Choose the "Recover" (R) option, or run "vim -r config.txt" directly,
+   which opens the file with the unsaved changes restored from the swap
+   file.
+3. Check the recovered content carefully, then save it properly with
+   :w, and only after confirming everything looks fine, delete the old
+   .swp file.
+
+I am choosing the swap file method as the most reliable because it is
+automatic (the user does not need to have configured anything in
+advance like undofile or backup), and it is specifically designed by vim
+for this exact situation, a crash before saving.
+
+One important observation from actually testing this (see
+commands_and_output.txt): when I simulated a crash right after typing a
+new line and killed vim immediately, the recovery command gave an error
+"E309: Unable to read block 1 from .config.conf.swp" and the very last
+edit was not recovered, only the originally saved lines came back. This
+happens because vim does not write every single keystroke to the swap
+file instantly, it writes it after a short idle time or after a certain
+number of changes (controlled by the 'updatetime' and 'updatecount'
+settings). So if the crash happens in the small window before vim has
+flushed the latest change to the swap file, that last bit of typing can
+still be lost. This does not change my overall answer, the swap file is
+still the best mechanism for this scenario, but it also shows that no
+recovery method is 100% guaranteed, so saving the file frequently with
+:w while editing important configuration files is still a good habit to
+combine with relying on swap file recovery.

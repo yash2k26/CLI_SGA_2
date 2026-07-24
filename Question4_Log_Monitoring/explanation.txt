@@ -1,0 +1,47 @@
+Question 4 - Explanation
+=========================
+
+Command: touch server.log / > error_report.log
+I first made sure server.log exists and error_report.log is empty, so
+the demo starts from a clean state.
+
+Command: tail -f server.log | grep --line-buffered "ERROR" | tee -a error_report.log > /dev/null
+This is the main pipeline. I ran it in the background using & so I could
+keep adding log lines afterward in the same terminal. tail -f keeps
+watching server.log and prints new lines as soon as they are added,
+instead of stopping after reading the file once like a normal tail
+would.
+
+Command: echo "... ERROR ..." >> server.log (repeated with INFO/ERROR lines)
+I appended new lines to server.log one at a time with short pauses in
+between, to imitate how a real server would keep adding new entries
+while it is running. Because tail -f was already watching the file, each
+new line was picked up immediately.
+
+Command: kill %1
+Once the demo was over I stopped the background pipeline job.
+
+Command: cat server.log / cat error_report.log
+server.log shows all 5 lines (both INFO and ERROR), but error_report.log
+only has the 2 ERROR lines, which proves the pipeline correctly filtered
+and saved only what was needed.
+
+How pipes, grep, tail, redirection and /dev/null improve efficiency:
+- tail -f avoids re-reading the whole log file again and again, it just
+  keeps the file open and reacts only when new data is appended, which
+  is much lighter on the system than repeatedly running cat/grep on a
+  possibly huge log file.
+- The pipe (|) connects the output of tail directly to the input of
+  grep, and grep's output directly to tee, so the data flows between
+  programs without needing to create temporary files in between.
+- grep --line-buffered "ERROR" filters out only the lines we actually
+  care about, so we are not manually scanning through irrelevant INFO
+  lines.
+- tee -a writes the matching lines to error_report.log while also
+  passing them along, so we get a permanent saved report as well as a
+  live view if needed.
+- Redirecting the final output to /dev/null throws away the copy that
+  would otherwise be printed to the terminal, since we only need it
+  saved in the report file, not displayed. This keeps the terminal
+  screen clean and avoids wasting time/resources printing something
+  nobody is going to read live.

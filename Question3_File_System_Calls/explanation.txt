@@ -1,0 +1,44 @@
+Question 3 - Explanation
+=========================
+
+Command: gcc employee_records.c -o employee_records
+Compiled the program without errors. I used fcntl.h for the open() flags
+and unistd.h for read/write/lseek/close, since these are system calls and
+not part of stdio.h.
+
+Command: ./employee_records
+The program first creates employees.dat and writes 3 fixed-size employee
+records into it. Then it uses lseek to jump directly to the 2nd record
+(index 1) and overwrites just that record with a new salary, instead of
+reading and rewriting the entire file. Finally it uses lseek again to
+jump to the 3rd record and reads it back to prove that random access
+works. The output confirms the 3rd record still has the original data
+(Karan, 28000.00), and only Riya's salary was changed.
+
+Command: ls -l employees.dat
+The file size is 84 bytes, which matches 3 records of 28 bytes each
+(sizeof(struct Employee) = 4 bytes for id + 20 bytes for name + 4 bytes
+for float, with some padding). This confirms all 3 records were written
+correctly.
+
+Command: xxd employees.dat
+I used xxd to view the raw bytes of the file to double check that the
+data is actually stored in binary form and that the records are placed
+one after another with no separators, which is what allows lseek to
+calculate exact offsets.
+
+How open(), read(), write(), lseek() and close() work together:
+- open() gives us a file descriptor, which is just an integer that the
+  OS uses internally to keep track of the file and where we currently
+  are in it (the file offset).
+- write() adds the given number of bytes at the current file offset and
+  moves the offset forward automatically.
+- lseek() is the key system call for this question, it lets us move the
+  file offset to any exact byte position without touching the data in
+  between. Since all our records are the same size, offset = index *
+  sizeof(record) always points to the start of the record we want.
+- read() copies bytes from the current offset into our struct variable,
+  which is how we retrieve a specific record after seeking to it.
+- close() releases the file descriptor back to the OS once we are done,
+  which is important so we don't run out of descriptors on a busy
+  server handling many files.

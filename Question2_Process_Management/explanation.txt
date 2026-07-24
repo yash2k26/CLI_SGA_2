@@ -1,0 +1,40 @@
+Question 2 - Explanation
+=========================
+
+Command: gcc process_manager.c -o process_manager
+This compiles my C program into an executable called process_manager.
+It compiled without any errors, which means the syntax and the header
+files I included (unistd.h, signal.h, sys/wait.h) were correct.
+
+Command: ./process_manager
+Running the program creates 3 child processes using fork(). Two of the
+children (child 0 and child 2) sleep for 2 seconds and then exit normally,
+while child 1 is written to get stuck in an infinite while loop, which
+represents an unresponsive request handler. After sleeping for 4 seconds,
+the parent checks on all 3 children using waitpid() with the WNOHANG
+flag. For child 0 and child 2 it finds they already exited, but for
+child 1 it finds it is still running, so it sends SIGKILL to stop it and
+then calls waitpid() again to actually reap it.
+
+How process creation, waiting, and signal handling work together:
+- fork() creates a new child process that is a copy of the parent. Each
+  child then runs its own code depending on the if/else condition.
+- waitpid() with WNOHANG lets the parent check if a specific child has
+  finished without getting blocked/stuck if it hasn't. This is what lets
+  the parent "monitor" the children instead of just waiting on one at a
+  time.
+- Whenever a child exits, it becomes a zombie process until the parent
+  calls wait() or waitpid() on it. In my program I always call waitpid()
+  after detecting that a child is done (or after killing it), so no
+  zombie processes are left behind.
+- kill(pid, SIGKILL) is the signal used to forcefully terminate the
+  unresponsive child, since SIGKILL cannot be ignored or blocked by the
+  process, unlike softer signals like SIGTERM.
+
+One thing I noticed while testing: I originally didn't flush stdout
+before the child entered its infinite loop, and its first printf message
+did not show up in the output file at all. This happens because C
+buffers output in memory when it is not connected to a terminal (like
+when redirecting to a file), and since that child gets killed instead of
+exiting normally, it never got the chance to flush its buffer. Adding
+fflush(stdout) right after the printf fixed this.

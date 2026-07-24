@@ -1,0 +1,14 @@
+$ gcc process_manager.c -o process_manager
+(compiled with no errors)
+
+$ ./process_manager
+Child 0 (PID 51522) started, doing normal work
+Child 1 (PID 51523) started and got stuck (unresponsive)
+Child 2 (PID 51524) started, doing normal work
+Child 0 (PID 51522) finished work normally
+Child 2 (PID 51524) finished work normally
+Parent: Child 0 (PID 51522) already exited on its own.
+Parent: Child 1 (PID 51523) did not finish in time. Killing it.
+Parent: Child 1 (PID 51523) was terminated and cleaned up.
+Parent: Child 2 (PID 51524) already exited on its own.
+Parent: Done monitoring all children. No zombie processes left.

@@ -1,0 +1,20 @@
+$ chmod +x submission_manager.sh
+
+$ ./submission_manager.sh
+Processing complete. See report.txt and errors.txt for details.
+
+$ cat report.txt
+Duplicate found: submissions/aman_21_copy.txt
+Duplicate found: submissions/riya_22_resubmit.txt
+----- Submission Report -----
+Total files processed: 5
+Duplicate files found: 2
+Unique files backed up: 3
+
+$ ls backup/
+aman_21.txt
+karan_23.txt
+riya_22.txt
+
+$ cat errors.txt
+(errors.txt was empty since no errors occurred)

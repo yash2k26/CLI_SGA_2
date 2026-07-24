@@ -1,0 +1,3 @@
+Name: Aman Sharma
+Roll No: 21
+Answer: The OS manages memory using paging.
